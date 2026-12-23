@@ -5,8 +5,8 @@ import pytest
 from backend.app.ingestion.csv_validator import (
     validate_csv_content,
 )
+from backend.app.ingestion.limits import MAX_UPLOAD_SIZE_BYTES
 from backend.app.ingestion.validation import (
-    MAX_UPLOAD_SIZE_BYTES,
     UploadValidationError,
 )
 

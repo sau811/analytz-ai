@@ -8,11 +8,10 @@ Content validation and safe storage will be added separately.
 
 from pathlib import PurePath
 
+from backend.app.ingestion import limits
+
 # The formats supported in our first release.
 ALLOWED_EXTENSIONS: frozenset[str] = frozenset({".csv", ".xlsx"})
-
-# 10 MiB, expressed as an exact number of bytes.
-MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024
 
 
 class UploadValidationError(ValueError):
@@ -70,8 +69,10 @@ def validate_file_size(size_bytes: int) -> None:
     if size_bytes <= 0:
         raise UploadValidationError("The uploaded file is empty.")
 
-    if size_bytes > MAX_UPLOAD_SIZE_BYTES:
-        raise UploadValidationError("File exceeds the 10 MiB upload limit.")
+    if size_bytes > limits.MAX_UPLOAD_SIZE_BYTES:
+        limit_mib = limits.MAX_UPLOAD_SIZE_BYTES / (1024 * 1024)
+
+        raise UploadValidationError(f"File exceeds the {limit_mib:g} MiB upload limit.")
 
 
 def validate_upload_metadata(

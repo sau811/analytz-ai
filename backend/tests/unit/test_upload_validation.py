@@ -2,8 +2,8 @@
 
 import pytest
 
+from backend.app.ingestion.limits import MAX_UPLOAD_SIZE_BYTES
 from backend.app.ingestion.validation import (
-    MAX_UPLOAD_SIZE_BYTES,
     UploadValidationError,
     validate_file_size,
     validate_filename,
