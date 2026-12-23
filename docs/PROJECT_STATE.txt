@@ -1,0 +1,75 @@
+﻿ANALYTZ AI - PROJECT STATE
+
+Project Name:
+Analytz AI
+
+Local Project Directory:
+G:\analytz_ai
+
+GitHub Repository (planned):
+https://github.com/sau811/analytz-ai
+
+DEVELOPMENT APPROACH
+
+Rebuild from scratch.
+Use original Analytz source code as reference.
+Learn each component before implementation.
+Make meaningful GitHub commits.
+
+CURRENT MILESTONE
+
+M00 - Project Foundation
+
+DEVELOPMENT ENVIRONMENT
+
+Operating System: Windows
+Editor: Visual Studio Code
+Python: 3.12.16
+uv: 0.14.0
+Environment: .venv
+Backend: FastAPI
+
+VERIFIED PROGRESS
+
+- Project directory created.
+- Python environment configured.
+- uv installed and working.
+- FastAPI server started.
+- /health endpoint returned the expected JSON.
+
+PENDING VERIFICATION
+
+- Complete initial project documentation.
+- Create first Git commit.
+- Publish repository to GitHub.
+- Verify automated testing.
+- Configure GitHub Actions.
+
+NEXT MILESTONE
+
+M01 - Dataset Ingestion
+
+IMPORTANT ENGINEERING RULES
+
+- Never overwrite original uploaded datasets.
+- Never silently modify missing values.
+- Preserve valid null values.
+- Validate all AI-generated tool actions.
+- Record transformation history.
+- Make preprocessing reversible.
+- Test data transformations.
+- Never commit API keys or private datasets.
+
+PROGRESS TRACKING
+
+Google Sheets - Analytz AI Project Tracker.
+
+MILESTONE HANDOFF
+
+At the end of each milestone, record:
+1. Completed tasks
+2. Files created or changed
+3. Tests and verification results
+4. Git commits
+5. Known issues
+6. Next milestone dependencies
