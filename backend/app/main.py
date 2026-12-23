@@ -1,4 +1,4 @@
-﻿"""
+"""
 Analytz AI - Main Backend Application.
 
 This file is the entry point of our FastAPI backend.

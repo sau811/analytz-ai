@@ -12,28 +12,36 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Download repository code.
+      # Step 1: Download the repository.
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      # Set up the uv package manager.
+      # Step 2: Install uv.
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.14.0"
 
-      # Install Python 3.12.
+      # Step 3: Install Python 3.12.
       - name: Install Python
         run: uv python install 3.12
 
-      # Install dependencies from our lockfile.
+      # Step 4: Install locked dependencies.
       - name: Install dependencies
         run: uv sync --locked
 
-      # Check code quality.
-      - name: Run Ruff
+      # Step 5: Check Python linting.
+      - name: Ruff lint
         run: uv run --locked ruff check .
 
-      # Run automated backend tests.
-      - name: Run Pytest
+      # Step 6: Check Python formatting.
+      - name: Ruff formatting
+        run: uv run --locked ruff format --check .
+
+      # Step 7: Check Python type annotations.
+      - name: Mypy type checking
+        run: uv run --locked mypy backend
+
+      # Step 8: Execute backend tests.
+      - name: Pytest
         run: uv run --locked python -m pytest backend/tests -v

@@ -1,0 +1,36 @@
+ANALYTZ AI - MILESTONE SNAPSHOT
+Updated: 23 December 2026
+
+MASTER TASK TRACKER: Existing editable Analytz AI Google Sheet.
+This text is a durable repository overview, NOT a second task database.
+
+M00 - Project Foundation and engineering quality (first)
+M01 - CSV and XLSX ingestion with validation and raw-file preservation
+M02 - Automatic schema and data-quality profiling
+M03 - Safe, previewed, policy-controlled preprocessing
+M04 - Dataset versions, traceability and undo
+M05 - Agentic planning and natural-language tool control
+M06 - Read-only SQL, analysis, charts and exports
+M07 - Minimal React and TypeScript web tool
+M08 - CI/CD, containerisation, deployment and monitoring
+M09 - Forecasting and anomaly detection
+M10 - RAG and MCP integrations with justified use cases
+M11 - Production security, scale, advanced DevOps
+
+FIRST DEMO TARGET: 15 January 2027. Prioritise a correct and demonstrable first release; do not claim the whole advanced roadmap is done by then.
+
+WORKFLOW: Backlog -> Ready -> In Progress -> Review -> Done. Blocked is allowed.
+Definition of Done: tested code, clear documentation, relevant commit pushed, CI green, no personal secrets/datasets exposed.
+
+M00 TRACKER IDS:
+A-001 Public repo and legacy archive separation
+A-002 README, product requirements, tracker and legacy audit
+A-003 Python 3.12, uv and VS Code environment
+A-004 Modular folders and backend importability
+A-005 FastAPI health endpoint and test
+A-006 Ruff, format checks, mypy and dependency lock
+A-007 GitHub Actions CI
+A-008 GitHub Issues, milestone labels and project board
+A-009 Architecture decision record for 8 GB laptop and hosted LLM
+
+Use GitHub Issues for active work/bugs and this sheet for full task history. Update docs/PROJECT_STATE.txt at each milestone handoff.

@@ -1,11 +1,11 @@
-﻿"""Basic tests for the Analytz AI API."""
+"""Basic tests for the Analytz AI API."""
 
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
 
 
-def test_health_endpoint():
+def test_health_endpoint() -> None:
     """Verify that our backend responds correctly."""
 
     # Create an HTTP client for testing.
