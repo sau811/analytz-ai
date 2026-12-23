@@ -308,3 +308,144 @@ def test_case_insensitive_macro_project_rejected() -> None:
         match="Macro-enabled",
     ):
         validate_xlsx_archive(content)
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "xl//workbook.xml",
+        "xl/./workbook.xml",
+        "./workbook.xml",
+        "xl/worksheets//sheet1.xml",
+        "xl/workbook.xml\x00hidden",
+        "xl/workbook\n.xml",
+        "xl/workbook\t.xml",
+        "xl/workbook\r.xml",
+        "xl/workbook\x7f.xml",
+    ],
+)
+def test_ambiguous_archive_path_rejected(
+    filename: str,
+) -> None:
+    """Reject ambiguous paths and control characters."""
+
+    with pytest.raises(
+        UploadValidationError,
+        match="unsafe archive path",
+    ):
+        validate_archive_path(filename)
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "xl/",
+        "xl/worksheets/",
+        "xl/worksheets/sheet1.xml",
+    ],
+)
+def test_standard_archive_path_accepted(
+    filename: str,
+) -> None:
+    """Accept ordinary archive paths and directory entries."""
+
+    validate_archive_path(filename)
+
+
+@pytest.mark.parametrize(
+    "compression",
+    [
+        zipfile.ZIP_STORED,
+        zipfile.ZIP_DEFLATED,
+    ],
+)
+def test_supported_compression_accepted(
+    compression: int,
+) -> None:
+    """Accept supported XLSX compression methods."""
+
+    buffer = io.BytesIO()
+
+    with zipfile.ZipFile(
+        buffer,
+        mode="w",
+        compression=compression,
+    ) as archive:
+        archive.writestr("[Content_Types].xml", b"<Types/>")
+        archive.writestr("_rels/.rels", b"<Relationships/>")
+        archive.writestr("xl/workbook.xml", b"<workbook/>")
+
+    validate_xlsx_archive(buffer.getvalue())
+
+
+@pytest.mark.parametrize(
+    "compression",
+    [
+        zipfile.ZIP_BZIP2,
+        zipfile.ZIP_LZMA,
+    ],
+)
+def test_unsupported_compression_rejected(
+    compression: int,
+) -> None:
+    """Reject compression methods outside the XLSX policy."""
+
+    buffer = io.BytesIO()
+
+    with zipfile.ZipFile(
+        buffer,
+        mode="w",
+        compression=compression,
+    ) as archive:
+        archive.writestr("[Content_Types].xml", b"<Types/>")
+        archive.writestr("_rels/.rels", b"<Relationships/>")
+        archive.writestr("xl/workbook.xml", b"<workbook/>")
+
+    with pytest.raises(
+        UploadValidationError,
+        match="unsupported compression method",
+    ):
+        validate_xlsx_archive(buffer.getvalue())
+
+
+def test_archive_with_ambiguous_entry_rejected() -> None:
+    """Reject an archive containing an ambiguous entry path."""
+
+    content = create_archive(
+        {
+            "xl//worksheets/sheet1.xml": b"<worksheet/>",
+        }
+    )
+
+    with pytest.raises(
+        UploadValidationError,
+        match="unsafe archive path",
+    ):
+        validate_xlsx_archive(content)
+
+
+def test_archive_with_nul_filename_rejected() -> None:
+    """Reject NUL characters hidden in ZIP directory metadata."""
+
+    content = bytearray(
+        create_archive(
+            {
+                "xl/unsafe.xml": b"<example/>",
+            }
+        )
+    )
+
+    # Locate the filename in the central directory.
+    filename = b"xl/unsafe.xml"
+    position = content.rfind(filename)
+
+    assert position >= 0
+
+    # Replace one filename byte without changing its length.
+    content[position + 3] = 0
+
+    with pytest.raises(
+        UploadValidationError,
+        match="unsafe archive path",
+    ):
+        validate_xlsx_archive(bytes(content))

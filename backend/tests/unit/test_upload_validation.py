@@ -97,3 +97,78 @@ def test_upload_metadata_rejects_empty_file() -> None:
             filename="sales.csv",
             size_bytes=0,
         )
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "CON.csv",
+        "con.xlsx",
+        "PRN.csv",
+        "AUX.xlsx",
+        "NUL.csv",
+        "COM1.csv",
+        "COM9.xlsx",
+        "LPT1.csv",
+        "LPT9.xlsx",
+        "con.report.csv",
+        "COM1 .csv",
+        "COM¹.csv",
+        "LPT².xlsx",
+        "CONIN$.csv",
+        "CONOUT$.xlsx",
+    ],
+)
+def test_reserved_windows_filename_rejected(
+    filename: str,
+) -> None:
+    """Reject reserved device names regardless of extension."""
+
+    with pytest.raises(
+        UploadValidationError,
+        match="reserved Windows device name",
+    ):
+        validate_filename(filename)
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "sales:2026.csv",
+        "sales?.csv",
+        "sales*.xlsx",
+        "sales|report.csv",
+        'sales"report.csv',
+        "sales<report.csv",
+        "sales>report.xlsx",
+    ],
+)
+def test_unsupported_filename_character_rejected(
+    filename: str,
+) -> None:
+    """Reject unsupported filename characters."""
+
+    with pytest.raises(
+        UploadValidationError,
+        match="unsupported characters",
+    ):
+        validate_filename(filename)
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "CONTRACT.csv",
+        "COM10.xlsx",
+        "LPT10.csv",
+        "AUXILIARY.csv",
+        "sales-report.csv",
+        "sales_2026.xlsx",
+        "Sales (2026).csv",
+        "Annual Sales Report.csv",
+    ],
+)
+def test_safe_filename_preserved(filename: str) -> None:
+    """Accept safe filenames without changing their spelling."""
+
+    assert validate_filename(filename) == filename

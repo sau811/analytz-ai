@@ -1,17 +1,30 @@
-"""Initial file-upload validation for Analytz AI.
-
-This module validates metadata and the size of uploaded bytes.
-It does not parse CSV/XLSX contents or persist files.
-
-Content validation and safe storage will be added separately.
-"""
+"""Validate dataset upload metadata without modifying original data."""
 
 from pathlib import PurePath
 
 from backend.app.ingestion import limits
 
-# The formats supported in our first release.
+# Supported dataset formats.
 ALLOWED_EXTENSIONS: frozenset[str] = frozenset({".csv", ".xlsx"})
+
+# Characters prohibited in Windows filenames.
+WINDOWS_INVALID_CHARACTERS: frozenset[str] = frozenset('<>:"/\\|?*')
+
+# Reserved Windows device names, including numbered devices.
+WINDOWS_RESERVED_NAMES: frozenset[str] = frozenset(
+    {
+        "CON",
+        "PRN",
+        "AUX",
+        "NUL",
+        "CONIN$",
+        "CONOUT$",
+        *(f"COM{number}" for number in range(1, 10)),
+        *(f"LPT{number}" for number in range(1, 10)),
+        *(f"COM{number}" for number in "¹²³"),
+        *(f"LPT{number}" for number in "¹²³"),
+    }
+)
 
 
 class UploadValidationError(ValueError):
@@ -19,53 +32,52 @@ class UploadValidationError(ValueError):
 
 
 def validate_filename(filename: str | None) -> str:
-    """Validate an uploaded filename.
+    """Validate a filename without modifying its original spelling."""
 
-    Args:
-        filename: Original filename supplied by the client.
-
-    Returns:
-        The original filename, without changing its spelling.
-
-    Raises:
-        UploadValidationError: If the filename is not acceptable.
-    """
+    # A filename must be supplied.
     if not filename:
         raise UploadValidationError("A filename is required.")
 
+    # Reject surrounding whitespace rather than silently removing it.
     if filename != filename.strip():
         raise UploadValidationError("Filename must not have surrounding whitespace.")
 
-    # Reject paths and separators rather than trusting client input.
+    # Reject directory paths and path separators.
     if "/" in filename or "\\" in filename:
         raise UploadValidationError("Filename must not contain a directory path.")
 
-    # Prevent hidden files and reserved dot-only names.
+    # Reject hidden and dot-prefixed filenames.
     if filename.startswith("."):
         raise UploadValidationError("Hidden or dot-prefixed filenames are not allowed.")
 
-    # Reject control characters, including NUL and line breaks.
+    # Reject ASCII control characters, including NUL.
     if any(ord(char) < 32 or ord(char) == 127 for char in filename):
         raise UploadValidationError("Filename contains invalid control characters.")
 
-    # The extension check is case-insensitive.
+    # Reject characters prohibited by Windows.
+    if any(char in WINDOWS_INVALID_CHARACTERS for char in filename):
+        raise UploadValidationError("Filename contains unsupported characters.")
+
+    # Validate the extension without changing the filename.
     extension = PurePath(filename).suffix.lower()
 
     if extension not in ALLOWED_EXTENSIONS:
         raise UploadValidationError("Unsupported file format. Use CSV or XLSX.")
 
+    # Windows device names remain reserved even with extensions.
+    # Inspect the portion before the first dot.
+    device_name = filename.split(".", 1)[0].rstrip().upper()
+
+    if device_name in WINDOWS_RESERVED_NAMES:
+        raise UploadValidationError("Filename uses a reserved Windows device name.")
+
+    # Preserve the original filename exactly.
     return filename
 
 
 def validate_file_size(size_bytes: int) -> None:
-    """Reject empty or oversized uploads.
+    """Reject empty or oversized uploads."""
 
-    Args:
-        size_bytes: Number of bytes received.
-
-    Raises:
-        UploadValidationError: If the size is invalid.
-    """
     if size_bytes <= 0:
         raise UploadValidationError("The uploaded file is empty.")
 
@@ -80,6 +92,7 @@ def validate_upload_metadata(
     size_bytes: int,
 ) -> str:
     """Validate filename and byte size without modifying data."""
+
     validated_filename = validate_filename(filename)
     validate_file_size(size_bytes)
 
